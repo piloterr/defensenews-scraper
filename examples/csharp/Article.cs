@@ -10,7 +10,7 @@ using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
 http.DefaultRequestHeaders.Add("x-api-key", apiKey);
 
 var query =
-    "query=" + Uri.EscapeDataString("https://www.defensenews.com/news/pentagon-congress/2026/11/30/majority-of-listings-in-tricare-provider-directories-are-inaccurate-watchdog-finds/");
+    "query=" + Uri.EscapeDataString("https://www.defensenews.com/global/the-americas/2026/12/28/trump-says-us-hit-military-targets-in-cuba/");
 
 var response = await http.GetAsync("https://api.piloterr.com/v2/defensenews/article?" + query);
 var body = await response.Content.ReadAsStringAsync();

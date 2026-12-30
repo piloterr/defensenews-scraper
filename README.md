@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Defense News Scraper API by Piloterr – scrape Defense News data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=defensenews-scraper"><img src="images/banner.png" alt="Defense News Scraper API by Piloterr – scrape Defense News data as JSON" width="100%"></a>
 </p>
 
 # Defense News Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=defensenews-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Defense News Scraper API** lets you extract public data from Defense News as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Defense News Article API** — Read one Defense News story: headline, byline, timestamps, and paragraphs.
-- **Defense News Search API** — List Defense News stories from the front page or a keyword.
+- **Defense News Article API** — Get the headline, publication dates, section and full text of a Defense News military and defense industry story from its URL.
+- **Defense News Search API** — List Defense News military and defense industry stories with headline and link, from the front page, a section or a keyword.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Defense News Article API](#defense-news-article-api) | `/v2/defensenews/article` | 100 | Read one Defense News story |
-| [Defense News Search API](#defense-news-search-api) | `/v2/defensenews/search` | 100 | List Defense News stories from the front page or a keyword. |
+| [Defense News Article API](#defense-news-article-api) | `/v2/defensenews/article` | 100 | Get the headline, publication dates, section and full text of a Defense News military and defense industry story from its URL. |
+| [Defense News Search API](#defense-news-search-api) | `/v2/defensenews/search` | 100 | List Defense News military and defense industry stories with headline and link, from the front page, a section or a keyword. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=defensenews-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Defense News Article API
 
-Read one Defense News story: headline, byline, timestamps, and paragraphs.
+Get the headline, publication dates, section and full text of a Defense News military and defense industry story from its URL.
 
 `GET | POST https://api.piloterr.com/v2/defensenews/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one Defense News story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Defense News article URL. |
+| `query` | string | ✅ | Full URL of a story on defensenews.com, such as a url value returned by Defense News Search. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/defensenews/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.defensenews.com/news/pentagon-congress/2026/11/30/majority-of-listings-in-tricare-provider-directories-are-inaccurate-watchdog-finds/",
+        "query": "https://www.defensenews.com/global/the-americas/2026/12/28/trump-says-us-hit-military-targets-in-cuba/",
     },
     timeout=120,
 )
@@ -84,12 +84,14 @@ print(json.dumps(data, indent=2, ensure_ascii=False)[:2000])
 type DefenseNewsArticle = {
   url?: string;
   title?: string;
+  section?: string;
   paragraphs?: string[];
+  updated_at?: string;
   published_at?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.defensenews.com/news/pentagon-congress/2026/11/30/majority-of-listings-in-tricare-provider-directories-are-inaccurate-watchdog-finds/",
+  "query": "https://www.defensenews.com/global/the-americas/2026/12/28/trump-says-us-hit-military-targets-in-cuba/",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/defensenews/article?${params}`, {
@@ -110,7 +112,7 @@ POST https://api.piloterr.com/v2/defensenews/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.defensenews.com/news/pentagon-congress/2026/11/30/majority-of-listings-in-tricare-provider-directories-are-inaccurate-watchdog-finds/"}
+{"query": "https://www.defensenews.com/global/the-americas/2026/12/28/trump-says-us-hit-military-targets-in-cuba/"}
 ```
 </details>
 
@@ -120,13 +122,15 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://www.defensenews.com/news/pentagon-congress/2026/11/30/majority-of-listings-in-tricare-provider-directories-are-inaccurate-watchdo…",
-  "title": "Majority of listings in Tricare provider directories are inaccurate, watchdog finds",
+  "url": "https://www.defensenews.com/global/the-americas/2026/12/28/trump-says-us-hit-military-targets-in-cuba/",
+  "title": "Trump says US hit military targets in Cuba",
+  "section": "The Americas",
   "paragraphs": [
-    "A review of Tricare’s network provider directories found that up to 75% of listings have inaccuracies, a problem that could slow down mil…",
-    "The Government Accountability Office reported Monday that an estimated 57% of listings in the Tricare East Region directory and 75% of th…"
+    "President Donald Trump said on Monday that the U.S. had struck military facilities and destroyed weapons in Cuba’s capital Havana after l…",
+    "“Our strike on Cuba was completely successful, and all offensive weapons, of which there were many, have been eliminated and destroyed,” …"
   ],
-  "published_at": "2026-11-30T22:04:25+00:00"
+  "updated_at": "2026-12-28T13:43:27+00:00",
+  "published_at": "2026-12-28T10:10:20+00:00"
 }
 ```
 
@@ -134,14 +138,16 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `paragraphs` | string[] |  |
-| `published_at` | string |  |
+| `url` | string | URL of the story that was read. |
+| `title` | string | Headline of the story. |
+| `section` | string | Section the story is filed under, such as Pentagon. |
+| `paragraphs` | string[] | Body text in reading order, one string per paragraph. |
+| `updated_at` | string | Date and time of the last update, when the story has one. |
+| `published_at` | string | Publication date and time, ISO 8601 with time zone. |
 
 ## Defense News Search API
 
-List Defense News stories from the front page or a keyword.
+List Defense News military and defense industry stories with headline and link, from the front page, a section or a keyword.
 
 `GET | POST https://api.piloterr.com/v2/defensenews/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -149,8 +155,8 @@ List Defense News stories from the front page or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a Defense News URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | Empty for the front page, the URL of a defensenews.com page, or words that must all appear in a front page headline. |
+| `page` | number | — | Page of the list, starting at 1, with 20 stories per page. |
 
 ### Python example
 
@@ -163,7 +169,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/defensenews/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.defensenews.com",
+        "query": "https://www.defensenews.com/naval/",
     },
     timeout=120,
 )
@@ -191,7 +197,7 @@ type DefenseNewsSearch = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.defensenews.com",
+  "query": "https://www.defensenews.com/naval/",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/defensenews/search?${params}`, {
@@ -212,7 +218,7 @@ POST https://api.piloterr.com/v2/defensenews/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.defensenews.com"}
+{"query": "https://www.defensenews.com/naval/"}
 ```
 </details>
 
@@ -224,16 +230,20 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://www.defensenews.com/news/pentagon-congress/2026/11/30/majority-of-listings-in-tricare-provider-directories-are-inaccurate-watchdo…",
-      "title": "Majority of listings in Tricare provider directories are inaccurate, watchdog finds"
+      "url": "https://www.defensenews.com/news/2026/12/26/us-navy-ship-spotted-off-cuba-as-fears-of-military-strike-mount/",
+      "title": "US Navy ship spotted off Cuba as fears of military strike mount"
+    },
+    {
+      "url": "https://www.defensenews.com/industry/techwatch/2026/12/22/us-navys-virginia-class-submarines-are-3-years-behind-schedule/",
+      "title": "US Navy’s Virginia-class submarines are 3 years behind schedule"
     }
   ],
   "pagination": {
     "next": null,
     "page": 1,
-    "per_page": 20,
-    "total_pages": 2,
-    "total_results": 40
+    "per_page": 18,
+    "total_pages": 1,
+    "total_results": 18
   }
 }
 ```
@@ -242,10 +252,10 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Stories found on the page: title, url and, when the page shows one, image_url. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page (stories returned), total_results and total_pages of the list, and next (null). |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -279,7 +289,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Defense News plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Defense News plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=defensenews-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -295,11 +305,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/defensenews/article` **100**, `/v2/defensenews/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/defensenews/article` **100**, `/v2/defensenews/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=defensenews-scraper) for plans.
 
 ### What data does the Defense News API return?
 
-Each endpoint returns structured JSON: **Defense News Article** — `url`, `title`, `paragraphs`, `published_at`; **Defense News Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
+Each endpoint returns structured JSON: **Defense News Article** — `url`, `title`, `section`, `paragraphs`, `updated_at`, `published_at`; **Defense News Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
 
 ### How do I paginate Defense News results?
 
@@ -338,20 +348,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=defensenews-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=defensenews-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=defensenews-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=defensenews-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Defense News is a trademark of its respective owner. This repository is not affiliated with or endorsed by Defense News. Examples are released under the MIT license.</sub>
